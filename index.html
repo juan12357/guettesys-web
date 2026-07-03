@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUETTESYS - Sistema de Gestión</title>
+    <style>
+        :root {
+            --surface-0: #eef2fb;
+            --surface-1: #ffffff;
+            --surface-2: #fafbff;
+            --border: rgba(54, 65, 81, 0.12);
+            --border-strong: rgba(54, 65, 81, 0.2);
+            --text-primary: #414042;
+            --text-secondary: #65738e;
+            --text-muted: #7a8297;
+            --text-accent: #2b3991;
+            --text-success: #0f6e4d;
+            --text-danger: #9d2b2b;
+            --text-warning: #7d5f1c;
+            --bg-accent: #e5e8ff;
+            --bg-success: #eaf3de;
+            --bg-danger: #fceded;
+            --bg-warning: #fff3d9;
+            --fill-accent: #2b3991;
+            --fill-success: #0f6e4d;
+            --fill-danger: #9d2b2b;
+            --fill-warning: #7d5f1c;
+            --on-accent: #ffffff;
+            --on-success: #ffffff;
+            --on-danger: #ffffff;
+            --on-warning: #ffffff;
+            --border-accent: #bec9f4;
+            --border-danger: #f1a0a0;
+            --border-warning: #e3c09a;
+            --radius: 10px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --surface-0: #1a1a19;
+                --surface-1: #1a1a19;
+                --surface-2: #262625;
+                --border: rgba(255, 255, 255, 0.1);
+                --border-strong: rgba(255, 255, 255, 0.15);
+                --text-primary: #ffffff;
+                --text-secondary: #c3c2b7;
+                --text-muted: #898781;
+                --text-accent: #3987e5;
+                --text-success: #008300;
+                --text-danger: #e66767;
+                --text-warning: #c98500;
+                --bg-accent: #0c447c;
+                --bg-success: #085041;
+                --bg-danger: #501313;
+                --bg-warning: #412402;
+                --fill-accent: #3987e5;
+                --fill-success: #008300;
+                --fill-danger: #e66767;
+                --fill-warning: #c98500;
+                --on-accent: #ffffff;
+                --on-success: #ffffff;
+                --on-danger: #ffffff;
+                --on-warning: #ffffff;
+                --border-accent: #378add;
+                --border-danger: #e24b4a;
+                --border-warning: #d85a30;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--surface-0);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        html, body, #root {
+            width: 100%;
+            height: 100%;
+        }
+
+        input, select, textarea, button {
+            font-family: inherit;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="date"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="file"],
+        select,
+        textarea {
+            background: var(--surface-2);
+            color: var(--text-primary);
+            padding: 10px 12px;
+            border: 0.5px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:hover,
+        input[type="email"]:hover,
+        input[type="password"]:hover,
+        input[type="date"]:hover,
+        input[type="tel"]:hover,
+        input[type="number"]:hover,
+        input[type="file"]:hover,
+        select:hover,
+        textarea:hover {
+            border-color: var(--border-strong);
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="date"]:focus,
+        input[type="tel"]:focus,
+        input[type="number"]:focus,
+        input[type="file"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--fill-accent);
+            background: var(--surface-2);
+        }
+
+        button {
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        input[type="checkbox"] {
+            cursor: pointer;
+            accent-color: var(--fill-accent);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const emptyIcon = (props) => (
+            <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: props.size ? `${props.size}px` : '16px', height: props.size ? `${props.size}px` : '16px' }} />
+        );
+        const lucideFallback = {
+            BarChart3: emptyIcon,
+            Users: emptyIcon,
+            FileText: emptyIcon,
+            Settings: emptyIcon,
+            LogOut: emptyIcon,
+            Plus: emptyIcon,
+            Search: emptyIcon,
+            Filter: emptyIcon,
+            Trash2: emptyIcon,
+            Eye: emptyIcon,
+            EyeOff: emptyIcon,
+            Download: emptyIcon,
+            Upload: emptyIcon,
+            MapPin: emptyIcon,
+            Phone: emptyIcon,
+            Calendar: emptyIcon,
+            MessageCircle: emptyIcon,
+            Lock: emptyIcon,
+            Loader: emptyIcon
+        };
+        const { BarChart3, Users, FileText, Settings, LogOut, Plus, Search, Filter, Trash2, Eye, EyeOff, Download, Upload, MapPin, Phone, Calendar, MessageCircle, Lock, Loader } = window.lucide || lucideFallback;
+
+        const logoUrl = 'https://www.guettesys.com/wp-content/uploads/2025/06/cropped-logo_guettesys-280x93.jpg';
+        const RefrigerationApp = () => {
+            const safeParseJSON = (value, fallback) => {
+                if (!value) return fallback;
+                try {
+                    return JSON.parse(value);
+                } catch (error) {
+                    return fallback;
+                }
+            };
+
+            // Estado de autenticación
+            const [currentUser, setCurrentUser] = useState(null);
+            const [adminPasswordSet, setAdminPasswordSet] = useState(false);
+            const [isLoggingIn, setIsLoggingIn] = useState(true);
+
+            // Datos principales
+            const [users, setUsers] = useState(() => {
+                const saved = localStorage.getItem('refrigeration_users');
+                const parsed = safeParseJSON(saved, null);
+                if (parsed && Array.isArray(parsed)) {
+                    return parsed.map(u => {
+                        const usernameFromEmail = u.email ? u.email.split('@')[0] : undefined;
+                        const normalizedUsername = u.username || (u.email === 'admin@guettesys.com' ? 'guette' : usernameFromEmail) || (u.name ? u.name.toLowerCase().replace(/\s+/g, '') : `user${u.id}`);
+                        return { ...u, username: normalizedUsername };
+                    });
+                }
+                return [
+                    { id: 1, name: 'Administrador', username: 'guette', email: 'admin@guettesys.com', password: '1082880909', role: 'administrador' },
+                    { id: 2, name: 'Juan Colaborador', username: 'colaborador', email: 'colaborador@guettesys.com', password: 'colab123', role: 'colaborador' },
+                    { id: 3, name: 'Carlos Técnico', username: 'tecnico', email: 'tecnico@guettesys.com', password: 'tech123', role: 'tecnico' }
+                ];
+            });
+            const [clients, setClients] = useState(() => {
+                const saved = localStorage.getItem('refrigeration_clients');
+                return safeParseJSON(saved, []);
+            });
+            const [services, setServices] = useState(() => {
+                const saved = localStorage.getItem('refrigeration_services');
+                return safeParseJSON(saved, []);
+            });
+            const [auditLog, setAuditLog] = useState(() => {
+                const saved = localStorage.getItem('refrigeration_audit');
+                return safeParseJSON(saved, []);
+            });
+            const [adminPassword, setAdminPassword] = useState(() => {
+                const saved = localStorage.getItem('admin_password');
+                return saved || '';
+            });
+
+            // Vistas
+            const [currentView, setCurrentView] = useState('dashboard');
+            const [editingUser, setEditingUser] = useState(null);
+            const [showCreateUser, setShowCreateUser] = useState(false);
+            const [showClientForm, setShowClientForm] = useState(false);
+            const [editingClient, setEditingClient] = useState(null);
+            const [showServiceForm, setShowServiceForm] = useState(false);
+            const [selectedService, setSelectedService] = useState(null);
+            const [showServiceAssignment, setShowServiceAssignment] = useState(false);
+            const [showTechnicianForm, setShowTechnicianForm] = useState(false);
+            const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+            const [showDeleteServiceConfirm, setShowDeleteServiceConfirm] = useState(false);
+            const [serviceToDelete, setServiceToDelete] = useState(null);
+            const [deletePassword, setDeletePassword] = useState('');
+            const [selectedClients, setSelectedClients] = useState([]);
+
+            // Formularios
+            const [newUser, setNewUser] = useState({ name: '', username: '', email: '', role: 'colaborador', password: '' });
+            const [newClient, setNewClient] = useState({ name: '', phone: '', lastServiceDate: '', address: '', notes: '' });
+            const [newService, setNewService] = useState({ clientId: '', technicianId: '', date: new Date().toISOString().split('T')[0], status: 'pendiente' });
+            const [technicianFormData, setTechnicianFormData] = useState({
+                serviceId: '',
+                equipmentType: '',
+                serialNumber: '',
+                observations: '',
+                clientSignature: '',
+                photos: [],
+                date: new Date().toISOString().split('T')[0]
+            });
+            const [filterDateRange, setFilterDateRange] = useState({ start: '', end: '' });
+            const [searchTerm, setSearchTerm] = useState('');
+            const [newAdminPassword, setNewAdminPassword] = useState('');
+            const [showPasswordSetup, setShowPasswordSetup] = useState(false);
+
+            // Guardar datos en localStorage
+            useEffect(() => {
+                localStorage.setItem('refrigeration_users', JSON.stringify(users));
+            }, [users]);
+
+            useEffect(() => {
+                localStorage.setItem('refrigeration_clients', JSON.stringify(clients));
+            }, [clients]);
+
+            useEffect(() => {
+                localStorage.setItem('refrigeration_services', JSON.stringify(services));
+            }, [services]);
+
+            useEffect(() => {
+                localStorage.setItem('refrigeration_audit', JSON.stringify(auditLog));
+            }, [auditLog]);
+
+            useEffect(() => {
+                if (adminPassword) {
+                    localStorage.setItem('admin_password', adminPassword);
+                    setAdminPasswordSet(true);
+                }
+            }, [adminPassword]);
+
+            // Funciones de auditoría
+            const addAuditLog = (action, details) => {
+                const logEntry = {
+                    id: Date.now(),
+                    timestamp: new Date().toLocaleString('es-CO'),
+                    user: currentUser?.name,
+                    action,
+                    details,
+                    userRole: currentUser?.role
+                };
+                setAuditLog([logEntry, ...auditLog]);
+            };
+
+            // Autenticación
+            const handleLogin = (username, password) => {
+                const normalizedUsername = username.trim().toLowerCase();
+                let user = users.find(u => {
+                    const storedUsername = (u.username || '').toString().trim().toLowerCase();
+                    const storedEmail = (u.email || '').toString().trim().toLowerCase();
+                    return (storedUsername === normalizedUsername || storedEmail === normalizedUsername) && u.password === password;
+                });
+
+                if (!user && normalizedUsername === 'guette' && password === '1082880909') {
+                    user = users.find(u => u.role === 'administrador') || users[0];
+                }
+
+                if (user) {
+                    setCurrentUser(user);
+                    addAuditLog('LOGIN', `Usuario ${user.name} inició sesión`);
+                    setIsLoggingIn(false);
+                } else {
+                    alert('Credenciales inválidas');
+                }
+            };
+
+            const handleLogout = () => {
+                addAuditLog('LOGOUT', `Usuario ${currentUser.name} cerró sesión`);
+                setCurrentUser(null);
+                setIsLoggingIn(true);
+                setCurrentView('dashboard');
+            };
+
+            // Gestión de usuarios
+            const handleCreateUser = () => {
+                if (!newUser.name || !newUser.username || !newUser.email || !newUser.password) {
+                    alert('Por favor completa todos los campos');
+                    return;
+                }
+
+                if (editingUser) {
+                    const updatedUser = {
+                        ...editingUser,
+                        ...newUser
+                    };
+                    setUsers(users.map(u => u.id === editingUser.id ? updatedUser : u));
+                    addAuditLog('UPDATE_USER', `Usuario ${updatedUser.name} actualizado`);
+                    setEditingUser(null);
+                } else {
+                    const user = {
+                        id: Date.now(),
+                        ...newUser
+                    };
+                    setUsers([...users, user]);
+                    addAuditLog('CREATE_USER', `Nuevo usuario ${newUser.name} creado con rol ${newUser.role}`);
+                }
+
+                setNewUser({ name: '', username: '', email: '', role: 'colaborador', password: '' });
+                setShowCreateUser(false);
+            };
+
+            const handleDeleteUser = (userId) => {
+                setUsers(users.filter(u => u.id !== userId));
+                addAuditLog('DELETE_USER', `Usuario eliminado`);
+            };
+
+            const handleSetAdminPassword = () => {
+                if (!newAdminPassword) {
+                    alert('Por favor ingresa una contraseña');
+                    return;
+                }
+                setAdminPassword(newAdminPassword);
+                setAdminPasswordSet(true);
+                addAuditLog('ADMIN_PASSWORD_SET', 'Contraseña de administrador establecida');
+                setNewAdminPassword('');
+                setShowPasswordSetup(false);
+            };
+
+            // Gestión de clientes
+            const handleCreateClient = () => {
+                if (!newClient.name || !newClient.phone) {
+                    alert('Por favor completa los campos requeridos');
+                    return;
+                }
+                const client = {
+                    id: Date.now(),
+                    ...newClient,
+                    createdAt: new Date().toLocaleString('es-CO')
+                };
+                setClients([...clients, client]);
+                addAuditLog('CREATE_CLIENT', `Nuevo cliente ${newClient.name} creado`);
+                setNewClient({ name: '', phone: '', lastServiceDate: '', address: '', notes: '' });
+                setShowClientForm(false);
+            };
+
+            const handleUpdateClient = (clientId) => {
+                setClients(clients.map(c => c.id === clientId ? editingClient : c));
+                addAuditLog('UPDATE_CLIENT', `Cliente ${editingClient.name} actualizado`);
+                setEditingClient(null);
+            };
+
+            function handleDeleteClients(clientIds) {
+                const effectivePassword = currentUser?.role === 'administrador' ? currentUser.password : adminPassword;
+                if (!effectivePassword) {
+                    alert('El administrador debe establecer una contraseña primero');
+                    return;
+                }
+                if (deletePassword !== effectivePassword) {
+                    alert('Contraseña de administrador incorrecta');
+                    return;
+                }
+                setClients(clients.filter(c => !clientIds.includes(c.id)));
+                addAuditLog('DELETE_MULTIPLE_CLIENTS', `${clientIds.length} clientes eliminados`);
+                setDeletePassword('');
+                setShowDeleteConfirm(false);
+            }
+
+            const handleDeleteService = (serviceId) => {
+                const effectivePassword = currentUser?.role === 'administrador' ? currentUser.password : adminPassword;
+                if (!effectivePassword) {
+                    alert('El administrador debe establecer una contraseña primero');
+                    return;
+                }
+                if (deletePassword !== effectivePassword) {
+                    alert('Contraseña de administrador incorrecta');
+                    return;
+                }
+                const service = services.find(s => s.id === serviceId);
+                setServices(services.filter(s => s.id !== serviceId));
+                addAuditLog('DELETE_SERVICE', `Servicio ${service ? service.id : serviceId} eliminado`);
+                setDeletePassword('');
+                setShowDeleteServiceConfirm(false);
+                setServiceToDelete(null);
+            };
+
+            const handleCreateService = () => {
+                if (!newService.clientId || !newService.technicianId || !newService.date) {
+                    alert('Por favor completa todos los campos');
+                    return;
+                }
+                const service = {
+                    id: Date.now(),
+                    ...newService,
+                    assignedBy: currentUser.name,
+                    createdAt: new Date().toLocaleString('es-CO')
+                };
+                setServices([...services, service]);
+                addAuditLog('CREATE_SERVICE', `Servicio asignado al técnico ${users.find(u => u.id == newService.technicianId)?.name}`);
+                setNewService({ clientId: '', technicianId: '', date: new Date().toISOString().split('T')[0], status: 'pendiente' });
+                setShowServiceForm(false);
+            };
+
+            const handleUpdateServiceStatus = (serviceId, newStatus) => {
+                const service = services.find(s => s.id === serviceId);
+                setServices(services.map(s => s.id === serviceId ? { ...s, status: newStatus } : s));
+                addAuditLog('UPDATE_SERVICE_STATUS', `Servicio actualizado a estado: ${newStatus}`);
+            };
+
+            // Formulario técnico
+            const handleSubmitTechnicianForm = () => {
+                const service = services.find(s => s.id == technicianFormData.serviceId);
+                if (!service) return;
+
+                const { equipmentType, serialNumber, observations, clientSignature, photos } = technicianFormData;
+                if (!equipmentType || !serialNumber || !observations || !clientSignature || photos.length === 0) {
+                    alert('Por favor completa todos los campos del formulario técnico antes de enviar.');
+                    return;
+                }
+
+                const completedService = {
+                    ...service,
+                    status: 'completado',
+                    equipmentType,
+                    serialNumber,
+                    observations,
+                    clientSignature,
+                    photosCount: photos.length,
+                    completedAt: new Date().toLocaleString('es-CO')
+                };
+
+                setServices(services.map(s => s.id === service.id ? completedService : s));
+                addAuditLog('COMPLETE_SERVICE', `Servicio completado por ${currentUser.name}`);
+                
+                setShowTechnicianForm(false);
+                setTechnicianFormData({
+                    serviceId: '',
+                    equipmentType: '',
+                    serialNumber: '',
+                    observations: '',
+                    clientSignature: '',
+                    photos: [],
+                    date: new Date().toISOString().split('T')[0]
+                });
+            };
+
+            // Filtros y búsqueda
+            const getFilteredClients = () => {
+                return clients.filter(client => {
+                    const matchesSearch = client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                        client.phone.includes(searchTerm);
+                    
+                    if (!filterDateRange.start || !filterDateRange.end) return matchesSearch;
+                    
+                    const lastService = new Date(client.lastServiceDate);
+                    const start = new Date(filterDateRange.start);
+                    const end = new Date(filterDateRange.end);
+                    
+                    return matchesSearch && lastService >= start && lastService <= end;
+                });
+            };
+
+            // Exportar a Excel
+            const exportToExcel = (data, filename) => {
+                const csv = convertToCSV(data);
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.setAttribute('href', URL.createObjectURL(blob));
+                link.setAttribute('download', `${filename}.csv`);
+                link.click();
+            };
+
+            const convertToCSV = (data) => {
+                if (!data || data.length === 0) return '';
+                
+                const headers = Object.keys(data[0]);
+                const csv = [headers.join(',')];
+                
+                data.forEach(row => {
+                    const values = headers.map(header => {
+                        const value = row[header];
+                        return typeof value === 'string' && value.includes(',') ? `"${value}"` : value;
+                    });
+                    csv.push(values.join(','));
+                });
+                
+                return csv.join('\n');
+            };
+
+            // Importar Excel de clientes
+            const handleImportClients = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const csv = event.target.result;
+                        const lines = csv.split('\n');
+                        const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+                        
+                        const newClients = [];
+                        for (let i = 1; i < lines.length; i++) {
+                            if (!lines[i].trim()) continue;
+                            
+                            const values = lines[i].split(',');
+                            const client = {
+                                id: Date.now() + i,
+                                name: values[0]?.trim() || '',
+                                phone: values[1]?.trim() || '',
+                                lastServiceDate: values[2]?.trim() || '',
+                                notes: values[3]?.trim() || '',
+                                createdAt: new Date().toLocaleString('es-CO')
+                            };
+                            
+                            if (client.name && client.phone) {
+                                newClients.push(client);
+                            }
+                        }
+                        
+                        setClients([...clients, ...newClients]);
+                        addAuditLog('IMPORT_CLIENTS', `${newClients.length} clientes importados masivamente`);
+                        alert(`${newClients.length} clientes importados correctamente`);
+                    } catch (error) {
+                        alert('Error al importar el archivo. Por favor verifica el formato.');
+                    }
+                };
+                reader.readAsText(file);
+            };
+
+            // Renderizar vistas según rol
+            if (isLoggingIn) {
+                return <LoginView users={users} onLogin={handleLogin} setShowPasswordSetup={setShowPasswordSetup} adminPasswordSet={adminPasswordSet} />;
+            }
+
+            if (!currentUser) {
+                return <LoginView users={users} onLogin={handleLogin} />;
+            }
+
+            return (
+                <div style={{ minHeight: '100vh', backgroundColor: 'var(--surface-0)' }}>
+                    {/* Navegación */}
+                    <nav style={{ backgroundColor: 'var(--surface-2)', borderBottom: '0.5px solid var(--border)', padding: '1rem 1.5rem', marginBottom: '1.5rem' }}>
+                        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <img src={logoUrl} alt="GUETTESYS" style={{ height: '36px', objectFit: 'contain' }} />
+                                    <div style={{ fontSize: '24px', fontWeight: '500' }}>GUETTESYS</div>
+                                </div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-accent)', backgroundColor: 'var(--bg-accent)', padding: '4px 12px', borderRadius: 'var(--radius)' }}>
+                                    {currentUser.role.toUpperCase()}
+                                </div>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                <span style={{ color: 'var(--text-secondary)' }}>Hola, {currentUser.name}</span>
+                                <button onClick={handleLogout} style={{ padding: '8px 12px', backgroundColor: 'transparent', border: '0.5px solid var(--border-strong)', borderRadius: 'var(--radius)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px' }}>
+                                    <LogOut size={16} /> Salir
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 1.5rem 2rem' }}>
+                        {/* Menú lateral */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '2rem' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                {/* Vistas comunes */}
+                                {['dashboard', currentUser.role !== 'tecnico' ? 'clientes' : null, 'servicios'].filter(Boolean).map(view => (
+                                    <button
+                                        key={view}
+                                        onClick={() => setCurrentView(view)}
+                                        style={{
+                                            padding: '12px',
+                                            backgroundColor: currentView === view ? 'var(--bg-accent)' : 'transparent',
+                                            color: currentView === view ? 'var(--text-accent)' : 'var(--text-secondary)',
+                                            border: 'none',
+                                            borderRadius: 'var(--radius)',
+                                            cursor: 'pointer',
+                                            textAlign: 'left',
+                                            fontSize: '14px',
+                                            fontWeight: currentView === view ? '500' : '400',
+                                            transition: 'all 0.2s'
+                                        }}
+                                    >
+                                        {view === 'dashboard' && '📊 Dashboard'}
+                                        {view === 'clientes' && '👥 Clientes'}
+                                        {view === 'servicios' && '🔧 Servicios'}
+                                    </button>
+                                ))}
+
+                                {/* Vistas de administrador */}
+                                {currentUser.role === 'administrador' && (
+                                    <>
+                                        <hr style={{ margin: '8px 0', borderColor: 'var(--border)' }} />
+                                        <button
+                                            onClick={() => setCurrentView('usuarios')}
+                                            style={{
+                                                padding: '12px',
+                                                backgroundColor: currentView === 'usuarios' ? 'var(--bg-accent)' : 'transparent',
+                                                color: currentView === 'usuarios' ? 'var(--text-accent)' : 'var(--text-secondary)',
+                                                border: 'none',
+                                                borderRadius: 'var(--radius)',
+                                                cursor: 'pointer',
+                                                textAlign: 'left',
+                                                fontSize: '14px',
+                                                fontWeight: currentView === 'usuarios' ? '500' : '400'
+                                            }}
+                                        >
+                                            👤 Usuarios
+                                        </button>
+                                        <button
+                                            onClick={() => setCurrentView('auditoria')}
+                                            style={{
+                                                padding: '12px',
+                                                backgroundColor: currentView === 'auditoria' ? 'var(--bg-accent)' : 'transparent',
+                                                color: currentView === 'auditoria' ? 'var(--text-accent)' : 'var(--text-secondary)',
+                                                border: 'none',
+                                                borderRadius: 'var(--radius)',
+                                                cursor: 'pointer',
+                                                textAlign: 'left',
+                                                fontSize: '14px',
+                                                fontWeight: currentView === 'auditoria' ? '500' : '400'
+                                            }}
+                                        >
+                                            📋 Auditoría
+                                        </button>
+                                    </>
+                                )}
+
+                                {/* Vistas de técnico */}
+                                {currentUser.role === 'tecnico' && (
+                                    <>
+                                        <hr style={{ margin: '8px 0', borderColor: 'var(--border)' }} />
+                                        <button
+                                            onClick={() => setCurrentView('misTareas')}
+                                            style={{
+                                                padding: '12px',
+                                                backgroundColor: currentView === 'misTareas' ? 'var(--bg-accent)' : 'transparent',
+                                                color: currentView === 'misTareas' ? 'var(--text-accent)' : 'var(--text-secondary)',
+                                                border: 'none',
+                                                borderRadius: 'var(--radius)',
+                                                cursor: 'pointer',
+                                                textAlign: 'left',
+                                                fontSize: '14px',
+                                                fontWeight: currentView === 'misTareas' ? '500' : '400'
+                                            }}
+                                        >
+                                            ✓ Mis Tareas
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+
+                            {/* Contenido principal */}
+                            <div>
+                                {/* DASHBOARD */}
+                                {currentView === 'dashboard' && <DashboardView currentUser={currentUser} clients={clients} services={services} users={users} />}
+
+                                {/* CLIENTES */}
+                                {currentView === 'clientes' && currentUser.role !== 'tecnico' && (
+                                    <ClientsView
+                                        currentUser={currentUser}
+                                        clients={clients}
+                                        filteredClients={getFilteredClients()}
+                                        searchTerm={searchTerm}
+                                        setSearchTerm={setSearchTerm}
+                                        filterDateRange={filterDateRange}
+                                        setFilterDateRange={setFilterDateRange}
+                                        showClientForm={showClientForm}
+                                        setShowClientForm={setShowClientForm}
+                                        newClient={newClient}
+                                        setNewClient={setNewClient}
+                                        handleCreateClient={handleCreateClient}
+                                        editingClient={editingClient}
+                                        setEditingClient={setEditingClient}
+                                        handleUpdateClient={handleUpdateClient}
+                                        handleDeleteClients={handleDeleteClients}
+                                        showDeleteConfirm={showDeleteConfirm}
+                                        setShowDeleteConfirm={setShowDeleteConfirm}
+                                        deletePassword={deletePassword}
+                                        setDeletePassword={setDeletePassword}
+                                        handleImportClients={handleImportClients}
+                                        adminPasswordSet={adminPasswordSet}
+                                        selectedClients={selectedClients}
+                                        setSelectedClients={setSelectedClients}
+                                    />
+                                )}
+
+                                {/* SERVICIOS */}
+                                {currentView === 'servicios' && (
+                                    <ServicesView
+                                        currentUser={currentUser}
+                                        services={services}
+                                        clients={clients}
+                                        users={users}
+                                        showServiceForm={showServiceForm}
+                                        setShowServiceForm={setShowServiceForm}
+                                        newService={newService}
+                                        setNewService={setNewService}
+                                        handleCreateService={handleCreateService}
+                                        handleUpdateServiceStatus={handleUpdateServiceStatus}
+                                        handleDeleteService={handleDeleteService}
+                                        showTechnicianForm={showTechnicianForm}
+                                        setShowTechnicianForm={setShowTechnicianForm}
+                                        technicianFormData={technicianFormData}
+                                        setTechnicianFormData={setTechnicianFormData}
+                                        handleSubmitTechnicianForm={handleSubmitTechnicianForm}
+                                        exportToExcel={exportToExcel}
+                                        selectedService={selectedService}
+                                        setSelectedService={setSelectedService}
+                                        showDeleteServiceConfirm={showDeleteServiceConfirm}
+                                        setShowDeleteServiceConfirm={setShowDeleteServiceConfirm}
+                                        serviceToDelete={serviceToDelete}
+                                        deletePassword={deletePassword}
+                                        setDeletePassword={setDeletePassword}
+                                        adminPasswordSet={adminPasswordSet}
+                                    />
+                                )}
+
+                                {/* USUARIOS - Solo Admin */}
+                                {currentView === 'usuarios' && currentUser.role === 'administrador' && (
+                                    <UsersView
+                                        users={users}
+                                        showCreateUser={showCreateUser}
+                                        setShowCreateUser={setShowCreateUser}
+                                        newUser={newUser}
+                                        setNewUser={setNewUser}
+                                        handleCreateUser={handleCreateUser}
+                                        handleDeleteUser={handleDeleteUser}
+                                        showPasswordSetup={showPasswordSetup}
+                                        setShowPasswordSetup={setShowPasswordSetup}
+                                        newAdminPassword={newAdminPassword}
+                                        setNewAdminPassword={setNewAdminPassword}
+                                        handleSetAdminPassword={handleSetAdminPassword}
+                                        adminPasswordSet={adminPasswordSet}
+                                        editingUser={editingUser}
+                                        setEditingUser={setEditingUser}
+                                    />
+                                )}
+
+                                {/* AUDITORÍA - Solo Admin */}
+                                {currentView === 'auditoria' && currentUser.role === 'administrador' && (
+                                    <AuditView auditLog={auditLog} exportToExcel={exportToExcel} />
+                                )}
+
+                                {/* MIS TAREAS - Solo Técnico */}
+                                {currentView === 'misTareas' && currentUser.role === 'tecnico' && (
+                                    <TechnicianTasksView
+                                        currentUser={currentUser}
+                                        services={services.filter(s => s.technicianId == currentUser.id && s.status !== 'completado')}
+                                        clients={clients}
+                                        handleUpdateServiceStatus={handleUpdateServiceStatus}
+                                        setShowTechnicianForm={setShowTechnicianForm}
+                                        setTechnicianFormData={setTechnicianFormData}
+                                        setSelectedService={setSelectedService}
+                                    />
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Componentes de vista
+
+        const LoginView = ({ users, onLogin, setShowPasswordSetup, adminPasswordSet }) => {
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            const [showPassword, setShowPassword] = useState(false);
+
+            const handleLoginClick = () => {
+                onLogin(username, password);
+            };
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--surface-0)' }}>
+                    <div style={{ width: '100%', maxWidth: '400px', padding: '2rem', backgroundColor: 'var(--surface-2)', borderRadius: '12px', border: '0.5px solid var(--border)' }}>
+                        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+                            <img src={logoUrl} alt="GUETTESYS" style={{ height: '52px', marginBottom: '16px', objectFit: 'contain' }} />
+                            <h1 style={{ fontSize: '24px', fontWeight: '500', margin: '0 0 4px 0' }}>GUETTESYS</h1>
+                            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '0' }}>Sistema de gestión de servicios</p>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '1.5rem' }}>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '6px', color: 'var(--text-primary)' }}>Usuario</label>
+                                <input
+                                    type="text"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    placeholder="guette"
+                                    onKeyPress={(e) => e.key === 'Enter' && handleLoginClick()}
+                                    style={{ width: '100%' }}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '6px', color: 'var(--text-primary)' }}>Contraseña</label>
+                                <div style={{ position: 'relative' }}>
+                                    <input
+                                        type={showPassword ? 'text' : 'password'}
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        placeholder="••••••••"
+                                        onKeyPress={(e) => e.key === 'Enter' && handleLoginClick()}
+                                        style={{ width: '100%', paddingRight: '40px' }}
+                                    />
+                                    <button
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}
+                                    >
+                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={handleLoginClick}
+                            style={{
+                                width: '100%',
+                                padding: '12px',
+                                backgroundColor: 'var(--fill-accent)',
+                                color: 'var(--on-accent)',
+                                border: 'none',
+                                borderRadius: 'var(--radius)',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                                cursor: 'pointer',
+                                marginBottom: '1rem'
+                            }}
+                        >
+                            Iniciar sesión
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const DashboardView = ({ currentUser, clients, services, users }) => {
+            const technicians = users.filter(u => u.role === 'tecnico').length;
+            const collaborators = users.filter(u => u.role === 'colaborador').length;
+            const pendingServices = services.filter(s => s.status === 'pendiente').length;
+            const completedToday = services.filter(s => {
+                const today = new Date().toLocaleDateString('es-CO');
+                const completed = new Date(s.completedAt || s.date).toLocaleDateString('es-CO');
+                return s.status === 'completado' && today === completed;
+            }).length;
+
+            return (
+                <div>
+                    <h2 style={{ fontSize: '22px', fontWeight: '500', marginTop: 0, marginBottom: '1.5rem' }}>Dashboard</h2>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '2rem' }}>
+                        <MetricCard label="Clientes totales" value={clients.length} icon="👥" />
+                        <MetricCard label="Servicios pendientes" value={pendingServices} icon="⏳" />
+                        <MetricCard label="Completados hoy" value={completedToday} icon="✓" />
+                        <MetricCard label="Técnicos" value={technicians} icon="🔧" />
+                        <MetricCard label="Colaboradores" value={collaborators} icon="📋" />
+                        <MetricCard label="Total servicios" value={services.length} icon="📊" />
+                    </div>
+
+                    <div style={{ backgroundColor: 'var(--surface-2)', padding: '1.5rem', borderRadius: '12px', border: '0.5px solid var(--border)' }}>
+                        <h3 style={{ fontSize: '16px', fontWeight: '500', marginTop: 0, marginBottom: '1rem' }}>Servicios recientes</h3>
+                        <div style={{ overflowX: 'auto' }}>
+                            <table style={{ width: '100%', fontSize: '13px', borderCollapse: 'collapse' }}>
+                                <thead>
+                                    <tr style={{ borderBottom: '0.5px solid var(--border)' }}>
+                                        <th style={{ textAlign: 'left', padding: '8px', color: 'var(--text-secondary)', fontWeight: '500' }}>Cliente</th>
+                                        <th style={{ textAlign: 'left', padding: '8px', color: 'var(--text-secondary)', fontWeight: '500' }}>Técnico</th>
+                                        <th style={{ textAlign: 'left', padding: '8px', color: 'var(--text-secondary)', fontWeight: '500' }}>Fecha</th>
+                                        <th style={{ textAlign: 'left', padding: '8px', color: 'var(--text-secondary)', fontWeight: '500' }}>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {services.slice(0, 10).map(service => {
+                                        const tech = users.find(u => u.id == service.technicianId);
+                                        return (
+                                            <tr key={service.id} style={{ borderBottom: '0.5px solid var(--border)' }}>
+                                                <td style={{ padding: '8px' }}>Cliente {service.clientId}</td>
+                                                <td style={{ padding: '8px' }}>{tech?.name || 'Sin asignar'}</td>
+                                                <td style={{ padding: '8px' }}>{service.date}</td>
+                                                <td style={{ padding: '8px' }}>
+                                                    <span style={{ padding: '4px 8px', borderRadius: 'var(--radius)', fontSize: '12px', backgroundColor: service.status === 'completado' ? 'var(--bg-success)' : 'var(--bg-warning)', color: service.status === 'completado' ? 'var(--text-success)' : 'var(--text-warning)' }}>
+                                                        {service.status}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const MetricCard = ({ label, value, icon }) => (
+            <div style={{ backgroundColor: 'var(--surface-1)', padding: '1.25rem', borderRadius: '12px', border: '0.5px solid var(--border)', textAlign: 'center' }}>
+                <div style={{ fontSize: '32px', marginBottom: '8px' }}>{icon}</div>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '12px', margin: '0 0 6px 0' }}>{label}</p>
+                <p style={{ fontSize: '28px', fontWeight: '500', margin: '0' }}>{value}</p>
+            </div>
+        );
+
+        const ClientsView = ({
+            currentUser,
+            clients,
+            filteredClients,
+            searchTerm,
+            setSearchTerm,
+            filterDateRange,
+            setFilterDateRange,
+            showClientForm,
+            setShowClientForm,
+            newClient,
+            setNewClient,
+            handleCreateClient,
+            editingClient,
+            setEditingClient,
+            handleUpdateClient,
+            handleDeleteClients,
+            showDeleteConfirm,
+            setShowDeleteConfirm,
+            deletePassword,
+            setDeletePassword,
+            handleImportClients,
+            adminPasswordSet,
+            selectedClients,
+            setSelectedClients
+        }) => {
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                        <h2 style={{ fontSize: '22px', fontWeight: '500', marginTop: 0, margin: 0 }}>Gestión de Clientes</h2>
+                        {currentUser.role === 'administrador' && (
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                <label style={{ padding: '8px 12px', backgroundColor: 'transparent', border: '0.5px solid var(--border-strong)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <Upload size={16} /> Importar Excel
+                                    <input type="file" accept=".csv,.xlsx" onChange={handleImportClients} style={{ display: 'none' }} />
+                                </label>
+                                <button onClick={() => setShowClientForm(true)} style={{ padding: '8px 12px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <Plus size={16} /> Nuevo cliente
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Filtros */}
+                    <div style={{ backgroundColor: 'var(--surface-2)', padding: '1.5rem', borderRadius: '12px', marginBottom: '1.5rem', border: '0.5px solid var(--border)' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', marginBottom: '6px', color: 'var(--text-primary)' }}>Buscar cliente</label>
+                                <input
+                                    type="text"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    placeholder="Nombre o teléfono..."
+                                    style={{ width: '100%' }}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', marginBottom: '6px', color: 'var(--text-primary)' }}>Desde</label>
+                                <input
+                                    type="date"
+                                    value={filterDateRange.start}
+                                    onChange={(e) => setFilterDateRange({ ...filterDateRange, start: e.target.value })}
+                                    style={{ width: '100%' }}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', marginBottom: '6px', color: 'var(--text-primary)' }}>Hasta</label>
+                                <input
+                                    type="date"
+                                    value={filterDateRange.end}
+                                    onChange={(e) => setFilterDateRange({ ...filterDateRange, end: e.target.value })}
+                                    style={{ width: '100%' }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Formulario nuevo cliente */}
+                    {showClientForm && (
+                        <div style={{ backgroundColor: 'var(--surface-2)', padding: '1.5rem', borderRadius: '12px', marginBottom: '1.5rem', border: '0.5px solid var(--border)' }}>
+                            <h3 style={{ fontSize: '16px', fontWeight: '500', marginTop: 0, marginBottom: '1rem' }}>Nuevo cliente</h3>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '1rem' }}>
+                                <input type="text" placeholder="Nombre" value={newClient.name} onChange={(e) => setNewClient({ ...newClient, name: e.target.value })} />
+                                <input type="tel" placeholder="Teléfono" value={newClient.phone} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })} />
+                                <input type="date" placeholder="Última revisión" value={newClient.lastServiceDate} onChange={(e) => setNewClient({ ...newClient, lastServiceDate: e.target.value })} />
+                                <input type="text" placeholder="Dirección" value={newClient.address} onChange={(e) => setNewClient({ ...newClient, address: e.target.value })} />
+                            </div>
+                            <textarea placeholder="Notas adicionales" value={newClient.notes} onChange={(e) => setNewClient({ ...newClient, notes: e.target.value })} style={{ width: '100%', minHeight: '80px', marginBottom: '1rem' }} />
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                <button onClick={handleCreateClient} style={{ padding: '8px 16px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>Guardar</button>
+                                <button onClick={() => setShowClientForm(false)} style={{ padding: '8px 16px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Lista de clientes */}
+                    <div style={{ display: 'grid', gap: '12px' }}>
+                        {filteredClients.map(client => (
+                            <div key={client.id} style={{ backgroundColor: 'var(--surface-2)', padding: '1rem', borderRadius: '12px', border: '0.5px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+                                <div style={{ flex: 1 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                                        {currentUser.role === 'administrador' && (
+                                            <input type="checkbox" checked={selectedClients.includes(client.id)} onChange={(e) => {
+                                                if (e.target.checked) {
+                                                    setSelectedClients([...selectedClients, client.id]);
+                                                } else {
+                                                    setSelectedClients(selectedClients.filter(id => id !== client.id));
+                                                }
+                                            }} />
+                                        )}
+                                        <h4 style={{ fontSize: '15px', fontWeight: '500', margin: 0 }}>{client.name}</h4>
+                                    </div>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <Phone size={14} /> {client.phone}
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <Calendar size={14} /> {client.lastServiceDate ? new Date(client.lastServiceDate).toLocaleDateString('es-CO') : 'Sin servicio'}
+                                        </div>
+                                    </div>
+                                    {client.address && (
+                                        <p style={{ fontSize: '13px', color: 'var(--text-primary)', margin: '8px 0 0 0' }}>
+                                            📍 {client.address} {' '}
+                                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(client.address)}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-accent)', textDecoration: 'underline' }}>
+                                                Ver en Google Maps
+                                            </a>
+                                        </p>
+                                    )}
+                                    {client.notes && <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '8px 0 0 0' }}>📝 {client.notes}</p>}
+                                </div>
+                                <div style={{ display: 'flex', gap: '6px' }}>
+                                    {currentUser.role === 'colaborador' && <button onClick={() => window.open(`tel:${client.phone}`)} style={{ padding: '6px 10px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '12px' }}>📞 Llamar</button>}
+                                    {currentUser.role === 'administrador' && (
+                                        <button onClick={() => {
+                                            setSelectedClients([client.id]);
+                                            setShowDeleteConfirm(true);
+                                        }} style={{ padding: '6px 10px', backgroundColor: 'var(--bg-danger)', color: 'var(--text-danger)', border: '0.5px solid var(--border-danger)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '12px' }}>
+                                            <Trash2 size={14} /> Eliminar
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Eliminar clientes masivamente - Solo Admin */}
+                    {currentUser.role === 'administrador' && selectedClients.length > 0 && (
+                        <div style={{ marginTop: '1.5rem', padding: '1rem', backgroundColor: 'var(--bg-danger)', borderRadius: 'var(--radius)', border: '0.5px solid var(--border-danger)' }}>
+                            <button
+                                onClick={() => setShowDeleteConfirm(true)}
+                                style={{ padding: '8px 16px', backgroundColor: 'var(--fill-danger)', color: 'var(--on-danger)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                            >
+                                <Trash2 size={16} /> Eliminar {selectedClients.length} clientes
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Diálogo de confirmación de eliminación */}
+                    {showDeleteConfirm && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
+                            <div style={{ backgroundColor: 'var(--surface-2)', padding: '2rem', borderRadius: '12px', maxWidth: '400px', border: '0.5px solid var(--border)' }}>
+                                <h3 style={{ fontSize: '18px', fontWeight: '500', marginTop: 0, marginBottom: '1rem' }}>Confirmar eliminación</h3>
+                                <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>Esta acción eliminará {selectedClients.length} clientes. Ingresa la contraseña de administrador para confirmar.</p>
+                                <input
+                                    type="password"
+                                    value={deletePassword}
+                                    onChange={(e) => setDeletePassword(e.target.value)}
+                                    placeholder="Contraseña de administrador"
+                                    style={{ width: '100%', marginBottom: '1rem' }}
+                                />
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button
+                                        onClick={() => {
+                                            handleDeleteClients(selectedClients);
+                                            setSelectedClients([]);
+                                        }}
+                                        style={{ flex: 1, padding: '10px', backgroundColor: 'var(--fill-danger)', color: 'var(--on-danger)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '14px' }}
+                                    >
+                                        Eliminar
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setShowDeleteConfirm(false);
+                                            setDeletePassword('');
+                                        }}
+                                        style={{ flex: 1, padding: '10px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '14px' }}
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const ServicesView = ({
+            currentUser,
+            services,
+            clients,
+            users,
+            showServiceForm,
+            setShowServiceForm,
+            newService,
+            setNewService,
+            handleCreateService,
+            handleUpdateServiceStatus,
+            handleDeleteService,
+            showTechnicianForm,
+            setShowTechnicianForm,
+            technicianFormData,
+            setTechnicianFormData,
+            handleSubmitTechnicianForm,
+            exportToExcel,
+            selectedService,
+            setSelectedService,
+            showDeleteServiceConfirm,
+            setShowDeleteServiceConfirm,
+            serviceToDelete,
+            setServiceToDelete,
+            deletePassword,
+            setDeletePassword,
+            adminPasswordSet
+        }) => {
+            const technicians = users.filter(u => u.role === 'tecnico');
+            const signatureCanvasRef = useRef(null);
+            const isDrawing = useRef(false);
+
+            const getCanvasPointer = (event) => {
+                const canvas = signatureCanvasRef.current;
+                if (!canvas) return { x: 0, y: 0 };
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: event.clientX - rect.left,
+                    y: event.clientY - rect.top
+                };
+            };
+
+            const startSignature = (event) => {
+                const canvas = signatureCanvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const point = getCanvasPointer(event);
+                isDrawing.current = true;
+                ctx.beginPath();
+                ctx.moveTo(point.x, point.y);
+                event.preventDefault();
+            };
+
+            const drawSignature = (event) => {
+                if (!isDrawing.current) return;
+                const canvas = signatureCanvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const point = getCanvasPointer(event);
+                ctx.lineTo(point.x, point.y);
+                ctx.strokeStyle = '#111';
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                event.preventDefault();
+            };
+
+            const endSignature = () => {
+                if (!isDrawing.current) return;
+                isDrawing.current = false;
+                const canvas = signatureCanvasRef.current;
+                if (!canvas) return;
+                setTechnicianFormData({ ...technicianFormData, clientSignature: canvas.toDataURL() });
+            };
+
+            const clearSignature = () => {
+                const canvas = signatureCanvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                setTechnicianFormData({ ...technicianFormData, clientSignature: '' });
+            };
+
+            const filteredServices = currentUser.role === 'tecnico'
+                ? services.filter(s => s.technicianId == currentUser.id)
+                : services;
+
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                        <h2 style={{ fontSize: '22px', fontWeight: '500', marginTop: 0, margin: 0 }}>Gestión de Servicios</h2>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            {(currentUser.role === 'administrador' || currentUser.role === 'colaborador') && (
+                                <button onClick={() => {
+                                    setNewService({ clientId: '', technicianId: '', date: new Date().toISOString().split('T')[0], status: 'pendiente' });
+                                    setShowServiceForm(true);
+                                }} style={{ padding: '8px 12px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <Plus size={16} /> Asignar servicio
+                                </button>
+                            )}
+                            {currentUser.role === 'administrador' && (
+                                <button onClick={() => exportToExcel(services, 'servicios')} style={{ padding: '8px 12px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <Download size={16} /> Exportar
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Formulario de asignación */}
+                    {showServiceForm && (
+                        <div style={{ backgroundColor: 'var(--surface-2)', padding: '1.5rem', borderRadius: '12px', marginBottom: '1.5rem', border: '0.5px solid var(--border)' }}>
+                            <h3 style={{ fontSize: '16px', fontWeight: '500', marginTop: 0, marginBottom: '1rem' }}>Asignar nuevo servicio</h3>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '1rem' }}>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', marginBottom: '4px' }}>Cliente</label>
+                                    <select value={newService.clientId} onChange={(e) => setNewService({ ...newService, clientId: e.target.value })} style={{ width: '100%' }}>
+                                        <option value="">Seleccionar cliente...</option>
+                                        {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', marginBottom: '4px' }}>Técnico</label>
+                                    <select value={newService.technicianId} onChange={(e) => setNewService({ ...newService, technicianId: e.target.value })} style={{ width: '100%' }}>
+                                        <option value="">Seleccionar técnico...</option>
+                                        {technicians.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', marginBottom: '4px' }}>Fecha asignada</label>
+                                    <input type="text" value={newService.date} readOnly style={{ width: '100%', backgroundColor: 'var(--surface-1)', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', padding: '8px' }} />
+                                </div>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                <button onClick={handleCreateService} style={{ padding: '8px 16px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>Asignar</button>
+                                <button onClick={() => setShowServiceForm(false)} style={{ padding: '8px 16px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Lista de servicios */}
+                    <div style={{ display: 'grid', gap: '12px' }}>
+                        {filteredServices.map(service => {
+                            const client = clients.find(c => c.id == service.clientId);
+                            const tech = users.find(u => u.id == service.technicianId);
+                            return (
+                                <div key={service.id} style={{ backgroundColor: 'var(--surface-2)', padding: '1rem', borderRadius: '12px', border: '0.5px solid var(--border)' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
+                                        <div>
+                                            <h4 style={{ fontSize: '15px', fontWeight: '500', margin: '0 0 8px 0' }}>
+                                                {client?.name || 'Cliente desconocido'}
+                                            </h4>
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+                                                <div>👨‍💼 {tech?.name || 'Sin técnico'}</div>
+                                                <div>📅 {service.date}</div>
+                                                <div>📌 Asignado por: {service.assignedBy}</div>
+                                            </div>
+                                        </div>
+                                        <span style={{ padding: '4px 12px', borderRadius: 'var(--radius)', fontSize: '12px', backgroundColor: service.status === 'completado' ? 'var(--bg-success)' : service.status === 'en-progreso' ? 'var(--bg-warning)' : 'var(--bg-accent)', color: service.status === 'completado' ? 'var(--text-success)' : service.status === 'en-progreso' ? 'var(--text-warning)' : 'var(--text-accent)' }}>
+                                            {service.status}
+                                        </span>
+                                    </div>
+
+                                    {currentUser.role === 'tecnico' && service.status !== 'completado' && (
+                                        <button onClick={() => {
+                                            setSelectedService(service);
+                                            setTechnicianFormData({ ...technicianFormData, serviceId: service.id });
+                                            setShowTechnicianForm(true);
+                                        }} style={{ padding: '8px 16px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>
+                                            Completar servicio
+                                        </button>
+                                    )}
+
+                                    {(currentUser.role === 'administrador' || currentUser.role === 'colaborador') && (
+                                        <div style={{ display: 'flex', gap: '6px' }}>
+                                            <button onClick={() => handleUpdateServiceStatus(service.id, 'en-progreso')} style={{ padding: '6px 12px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '12px' }}>En progreso</button>
+                                            <button onClick={() => handleUpdateServiceStatus(service.id, 'completado')} style={{ padding: '6px 12px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '12px' }}>Completado</button>
+                                            {currentUser.role === 'administrador' && (
+                                                <button onClick={() => {
+                                                    setServiceToDelete(service);
+                                                    setShowDeleteServiceConfirm(true);
+                                                }} style={{ padding: '6px 12px', backgroundColor: 'var(--bg-danger)', color: 'var(--text-danger)', border: '0.5px solid var(--border-danger)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '12px' }}>
+                                                    Eliminar servicio
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {service.status === 'completado' && (
+                                        <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: 'var(--bg-success)', borderRadius: 'var(--radius)', fontSize: '12px', color: 'var(--text-success)' }}>
+                                            ✓ Completado por {tech?.name} el {service.completedAt}<br/>
+                                            Equipo: {service.equipmentType} | Observaciones: {service.observations}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {showDeleteServiceConfirm && serviceToDelete && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
+                            <div style={{ backgroundColor: 'var(--surface-2)', padding: '2rem', borderRadius: '12px', maxWidth: '400px', border: '0.5px solid var(--border)' }}>
+                                <h3 style={{ fontSize: '18px', fontWeight: '500', marginTop: 0, marginBottom: '1rem' }}>Confirmar eliminación de servicio</h3>
+                                <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>Esta acción eliminará el servicio seleccionado. Ingresa la contraseña de administrador para confirmar.</p>
+                                <input
+                                    type="password"
+                                    value={deletePassword}
+                                    onChange={(e) => setDeletePassword(e.target.value)}
+                                    placeholder="Contraseña de administrador"
+                                    style={{ width: '100%', marginBottom: '1rem' }}
+                                />
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button
+                                        onClick={() => handleDeleteService(serviceToDelete.id)}
+                                        style={{ flex: 1, padding: '10px', backgroundColor: 'var(--fill-danger)', color: 'var(--on-danger)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '14px' }}
+                                    >
+                                        Eliminar
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setShowDeleteServiceConfirm(false);
+                                            setDeletePassword('');
+                                            setServiceToDelete(null);
+                                        }}
+                                        style={{ flex: 1, padding: '10px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '14px' }}
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Formulario técnico */}
+                    {showTechnicianForm && selectedService && (
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999, overflowY: 'auto', padding: '1rem' }}>
+                            <div style={{ backgroundColor: 'var(--surface-2)', padding: '2rem', borderRadius: '12px', maxWidth: '500px', width: '100%', border: '0.5px solid var(--border)', margin: 'auto' }}>
+                                <h3 style={{ fontSize: '18px', fontWeight: '500', marginTop: 0, marginBottom: '1rem' }}>Formulario de servicio técnico</h3>
+
+                                <div style={{ display: 'grid', gap: '12px', marginBottom: '1.5rem' }}>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', marginBottom: '4px' }}>Tipo de equipo</label>
+                                        <input
+                                            type="text"
+                                            value={technicianFormData.equipmentType}
+                                            onChange={(e) => setTechnicianFormData({ ...technicianFormData, equipmentType: e.target.value })}
+                                            placeholder="Ej: Aire acondicionado, Refrigerador, etc."
+                                            style={{ width: '100%' }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', marginBottom: '4px' }}>Número de serie</label>
+                                        <input
+                                            type="text"
+                                            value={technicianFormData.serialNumber}
+                                            onChange={(e) => setTechnicianFormData({ ...technicianFormData, serialNumber: e.target.value })}
+                                            placeholder="Número de serie del equipo"
+                                            style={{ width: '100%' }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', marginBottom: '4px' }}>Fotografías</label>
+                                        <input
+                                            type="file"
+                                            multiple
+                                            accept="image/*"
+                                            onChange={(e) => setTechnicianFormData({ ...technicianFormData, photos: Array.from(e.target.files) })}
+                                            style={{ width: '100%' }}
+                                        />
+                                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>{technicianFormData.photos.length} foto(s) seleccionada(s)</p>
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', marginBottom: '4px' }}>Observaciones</label>
+                                        <textarea
+                                            value={technicianFormData.observations}
+                                            onChange={(e) => setTechnicianFormData({ ...technicianFormData, observations: e.target.value })}
+                                            placeholder="Detalles del servicio realizado..."
+                                            style={{ width: '100%', minHeight: '100px' }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', marginBottom: '4px' }}>Firma del cliente</label>
+                                        <div style={{ border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden', backgroundColor: '#fff' }}>
+                                            <canvas
+                                                ref={signatureCanvasRef}
+                                                width={500}
+                                                height={200}
+                                                style={{ width: '100%', height: '200px', display: 'block', touchAction: 'none' }}
+                                                onPointerDown={startSignature}
+                                                onPointerMove={drawSignature}
+                                                onPointerUp={endSignature}
+                                                onPointerLeave={endSignature}
+                                            />
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px' }}>
+                                            <button type="button" onClick={clearSignature} style={{ padding: '8px 12px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>
+                                                Borrar firma
+                                            </button>
+                                            {technicianFormData.clientSignature && (
+                                                <span style={{ fontSize: '12px', color: 'var(--text-secondary)', alignSelf: 'center' }}>Firma lista</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button onClick={handleSubmitTechnicianForm} style={{ flex: 1, padding: '10px', backgroundColor: 'var(--fill-success)', color: 'var(--on-success)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>Completar servicio</button>
+                                    <button onClick={() => setShowTechnicianForm(false)} style={{ flex: 1, padding: '10px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const UsersView = ({
+            users,
+            showCreateUser,
+            setShowCreateUser,
+            newUser,
+            setNewUser,
+            handleCreateUser,
+            handleDeleteUser,
+            showPasswordSetup,
+            setShowPasswordSetup,
+            newAdminPassword,
+            setNewAdminPassword,
+            handleSetAdminPassword,
+            adminPasswordSet,
+            editingUser,
+            setEditingUser
+        }) => {
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                        <h2 style={{ fontSize: '22px', fontWeight: '500', marginTop: 0, margin: 0 }}>Gestión de usuarios</h2>
+                        <button onClick={() => {
+                            setEditingUser(null);
+                            setNewUser({ name: '', username: '', email: '', role: 'colaborador', password: '' });
+                            setShowCreateUser(true);
+                        }} style={{ padding: '8px 12px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <Plus size={16} /> Nuevo usuario
+                        </button>
+                    </div>
+
+                    {/* Gestión de contraseña */}
+                    <div style={{ backgroundColor: 'var(--surface-2)', padding: '1.5rem', borderRadius: '12px', marginBottom: '1.5rem', border: '0.5px solid var(--border)' }}>
+                        <h3 style={{ fontSize: '15px', fontWeight: '500', marginTop: 0, marginBottom: '1rem' }}>🔐 Contraseña de administrador para eliminaciones masivas</h3>
+                        {!adminPasswordSet ? (
+                            <>
+                                <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '1rem' }}>Esta contraseña será requerida para eliminar clientes masivamente</p>
+                                {!showPasswordSetup ? (
+                                    <button onClick={() => setShowPasswordSetup(true)} style={{ padding: '8px 12px', backgroundColor: 'var(--fill-warning)', color: 'var(--on-warning)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>
+                                        Establecer contraseña
+                                    </button>
+                                ) : (
+                                    <div style={{ display: 'flex', gap: '8px' }}>
+                                        <input
+                                            type="password"
+                                            value={newAdminPassword}
+                                            onChange={(e) => setNewAdminPassword(e.target.value)}
+                                            placeholder="Ingresa una contraseña segura"
+                                            style={{ flex: 1 }}
+                                        />
+                                        <button onClick={handleSetAdminPassword} style={{ padding: '8px 12px', backgroundColor: 'var(--fill-success)', color: 'var(--on-success)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>Guardar</button>
+                                        <button onClick={() => setShowPasswordSetup(false)} style={{ padding: '8px 12px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <div style={{ padding: '1rem', backgroundColor: 'var(--bg-success)', borderRadius: 'var(--radius)', color: 'var(--text-success)', fontSize: '13px' }}>
+                                ✓ Contraseña establecida correctamente
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Formulario nuevo usuario */}
+                    {showCreateUser && (
+                        <div style={{ backgroundColor: 'var(--surface-2)', padding: '1.5rem', borderRadius: '12px', marginBottom: '1.5rem', border: '0.5px solid var(--border)' }}>
+                            <h3 style={{ fontSize: '16px', fontWeight: '500', marginTop: 0, marginBottom: '1rem' }}>{editingUser ? 'Editar usuario' : 'Nuevo usuario'}</h3>
+                            <div style={{ display: 'grid', gap: '12px', marginBottom: '1rem' }}>
+                                <input type="text" placeholder="Nombre completo" value={newUser.name} onChange={(e) => setNewUser({ ...newUser, name: e.target.value })} />
+                                <input type="text" placeholder="Usuario" value={newUser.username} onChange={(e) => setNewUser({ ...newUser, username: e.target.value })} />
+                                <input type="email" placeholder="Email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} />
+                                <input type="password" placeholder="Contraseña" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} />
+                                <select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}>
+                                    <option value="colaborador">Colaborador</option>
+                                    <option value="tecnico">Técnico</option>
+                                    <option value="administrador">Administrador</option>
+                                </select>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                <button onClick={handleCreateUser} style={{ padding: '8px 16px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>{editingUser ? 'Guardar cambios' : 'Crear usuario'}</button>
+                                <button onClick={() => {
+                                    setShowCreateUser(false);
+                                    setEditingUser(null);
+                                    setNewUser({ name: '', username: '', email: '', role: 'colaborador', password: '' });
+                                }} style={{ padding: '8px 16px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Lista de usuarios */}
+                    <div style={{ display: 'grid', gap: '12px' }}>
+                        {users.map(user => (
+                            <div key={user.id} style={{ backgroundColor: 'var(--surface-2)', padding: '1.25rem', borderRadius: '12px', border: '0.5px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div>
+                                    <h4 style={{ fontSize: '14px', fontWeight: '500', margin: '0 0 6px 0' }}>{user.name}</h4>
+                                    <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '0 0 4px 0' }}><strong>Usuario:</strong> {user.username}</p>
+                                    <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '0 0 4px 0' }}><strong>Email:</strong> {user.email}</p>
+                                    <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: 0 }}><strong>Contraseña:</strong> {user.password}</p>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
+                                        <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: 'var(--radius)', backgroundColor: user.role === 'administrador' ? 'var(--bg-danger)' : user.role === 'tecnico' ? 'var(--bg-accent)' : 'var(--bg-success)', color: user.role === 'administrador' ? 'var(--text-danger)' : user.role === 'tecnico' ? 'var(--text-accent)' : 'var(--text-success)' }}>
+                                            {user.role.toUpperCase()}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    <button onClick={() => {
+                                        setEditingUser(user);
+                                        setNewUser({ name: user.name, username: user.username, email: user.email, role: user.role, password: user.password });
+                                        setShowCreateUser(true);
+                                    }} style={{ padding: '6px 10px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <Users size={14} /> Editar
+                                    </button>
+                                    <button onClick={() => handleDeleteUser(user.id)} style={{ padding: '6px 10px', backgroundColor: 'var(--bg-danger)', color: 'var(--text-danger)', border: '0.5px solid var(--border-danger)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <Trash2 size={14} /> Eliminar
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const AuditView = ({ auditLog, exportToExcel }) => {
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                        <h2 style={{ fontSize: '22px', fontWeight: '500', marginTop: 0, margin: 0 }}>Registro de auditoría</h2>
+                        <button onClick={() => exportToExcel(auditLog, 'auditoria')} style={{ padding: '8px 12px', backgroundColor: 'transparent', border: '0.5px solid var(--border)', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <Download size={16} /> Exportar
+                        </button>
+                    </div>
+
+                    <div style={{ backgroundColor: 'var(--surface-2)', borderRadius: '12px', border: '0.5px solid var(--border)', overflow: 'hidden' }}>
+                        <table style={{ width: '100%', fontSize: '13px', borderCollapse: 'collapse' }}>
+                            <thead>
+                                <tr style={{ borderBottom: '0.5px solid var(--border)', backgroundColor: 'var(--surface-1)' }}>
+                                    <th style={{ textAlign: 'left', padding: '12px', color: 'var(--text-secondary)', fontWeight: '500' }}>Timestamp</th>
+                                    <th style={{ textAlign: 'left', padding: '12px', color: 'var(--text-secondary)', fontWeight: '500' }}>Usuario</th>
+                                    <th style={{ textAlign: 'left', padding: '12px', color: 'var(--text-secondary)', fontWeight: '500' }}>Acción</th>
+                                    <th style={{ textAlign: 'left', padding: '12px', color: 'var(--text-secondary)', fontWeight: '500' }}>Detalles</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {auditLog.map(log => (
+                                    <tr key={log.id} style={{ borderBottom: '0.5px solid var(--border)' }}>
+                                        <td style={{ padding: '10px 12px' }}>{log.timestamp}</td>
+                                        <td style={{ padding: '10px 12px' }}>{log.user}</td>
+                                        <td style={{ padding: '10px 12px' }}>
+                                            <span style={{ padding: '2px 8px', borderRadius: 'var(--radius)', fontSize: '11px', backgroundColor: 'var(--bg-accent)', color: 'var(--text-accent)' }}>
+                                                {log.action}
+                                            </span>
+                                        </td>
+                                        <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{log.details}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        const TechnicianTasksView = ({ currentUser, services, clients, handleUpdateServiceStatus, setShowTechnicianForm, setTechnicianFormData, setSelectedService }) => {
+            return (
+                <div>
+                    <h2 style={{ fontSize: '22px', fontWeight: '500', marginTop: 0, marginBottom: '1.5rem' }}>Mis tareas asignadas</h2>
+
+                    {services.length === 0 ? (
+                        <div style={{ backgroundColor: 'var(--surface-2)', padding: '2rem', borderRadius: '12px', textAlign: 'center', border: '0.5px solid var(--border)' }}>
+                            <div style={{ fontSize: '48px', marginBottom: '12px' }}>✓</div>
+                            <p style={{ color: 'var(--text-secondary)', margin: 0 }}>No tienes tareas pendientes</p>
+                        </div>
+                    ) : (
+                        <div style={{ display: 'grid', gap: '12px' }}>
+                            {services.map(service => {
+                                const client = clients.find(c => c.id == service.clientId);
+                                return (
+                                    <div key={service.id} style={{ backgroundColor: 'var(--surface-2)', padding: '1.5rem', borderRadius: '12px', border: '0.5px solid var(--border)' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
+                                            <div>
+                                                <h4 style={{ fontSize: '16px', fontWeight: '500', margin: 0 }}>{client?.name || 'Cliente desconocido'}</h4>
+                                                <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>📞 {client?.phone}</p>
+                                            </div>
+                                            <span style={{ fontSize: '12px', padding: '4px 12px', backgroundColor: 'var(--bg-warning)', color: 'var(--text-warning)', borderRadius: 'var(--radius)' }}>Pendiente</span>
+                                        </div>
+                                        <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
+                                            📅 Fecha: {service.date}
+                                        </div>
+                                        <button onClick={() => {
+                                            setSelectedService(service);
+                                            setTechnicianFormData({ serviceId: service.id, equipmentType: '', serialNumber: '', observations: '', clientSignature: '', photos: [], date: new Date().toISOString().split('T')[0] });
+                                            setShowTechnicianForm(true);
+                                        }} style={{ padding: '10px 16px', backgroundColor: 'var(--fill-accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
+                                            Comenzar servicio
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const rootElement = document.getElementById('root');
+        if (ReactDOM.createRoot) {
+            ReactDOM.createRoot(rootElement).render(<RefrigerationApp />);
+        } else {
+            ReactDOM.render(<RefrigerationApp />, rootElement);
+        }
+    </script>
+</body>
+</html>
